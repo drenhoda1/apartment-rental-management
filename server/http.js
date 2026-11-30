@@ -6,7 +6,7 @@ import { operations } from '../src/core/logging.js';
 import { RentalError } from '../src/core/domain.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.ico':'image/x-icon' };
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.jpg':'image/jpeg', '.ttf':'font/ttf', '.ico':'image/x-icon' };
 const status = { INVALID_INPUT:400, FORBIDDEN:403, NOT_FOUND:404, UNAVAILABLE:409,
   INVALID_STATE:409, PRICE_CHANGED:409, CONFLICT:409, STORAGE_ERROR:503 };
 

@@ -1,103 +1,74 @@
-# Apartment Rental Management System
+# Banesë · Apartment Rental Management System
 
-**SWEN 383 – Design Principles & Patterns**  
-**Team: The Design Architects**
+SWEN 383 • The Design Architects • Ar Bilalli, Dren Hoda, Jon Ymeri and Gent Shala
 
-## Project overview
+Banesë lets guests reserve entire apartments in Kosovo. Managers maintain listings, inspect reservations and block dates for maintenance. The shared server prevents double bookings even when two browser sessions find the same apartment before either guest confirms.
 
-We are designing a small browser application that helps guests find and reserve apartments for short stays. Managers can maintain their apartment listings and view reservations for those listings.
+## Run the app
 
-The project applies the design principles and patterns covered in our course. Part 1 focuses on the project scope, UML diagrams, design risks and proposed solutions. The features below describe the planned application, not a completed implementation.
+Use Node.js 24 and its included npm. There are no third-party runtime packages to install.
 
-## Users and planned features
+```sh
+npm test
+npm start
+```
 
-### Guests
-- Search for apartments by city, check-in date, checkout date and number of guests.
-- View available apartments and their nightly prices.
-- Reserve an available apartment.
-- View their own reservations.
-- Cancel their own confirmed reservations before check-in.
+Open [http://localhost:3830](http://localhost:3830). On Windows PowerShell, `npm.cmd` also works. The server listens on the loopback address for local classroom use. Photos and fonts are included in the repository.
 
-### Managers
-- Create and edit their own apartment listings.
-- Deactivate listings so they cannot receive new reservations.
-- View reservations for their apartments.
-
-## Scope
-
-The first version is a **single-browser, single-active-tab prototype**, using HTML, CSS and JavaScript classes. Seeded demo users provide guest and manager roles.
-
-Local storage will preserve data after a page reload. An alternative in-memory storage mode will support repeatable checks during development; its data will not survive a reload.
-
-The following are outside the initial scope:
-- Online payments and refunds.
-- Real registration, login and production authentication.
-- Reviews, messaging, maps and external booking-platform integrations.
-- Dynamic pricing.
-- A shared server and simultaneous bookings across devices or tabs.
-
-## Main booking rules
-
-- Check-in cannot be in the past, and checkout must be after check-in.
-- Checkout is excluded from a stay: a booking for 10–12 November does not overlap one for 12–14 November.
-- The guest count must be positive and within the apartment's capacity.
-- Only confirmed reservations block availability.
-- The service checks availability again when a reservation is requested.
-- The total price is calculated from the nightly rate and number of calendar nights, then stored with the reservation.
-- Only the guest who owns a confirmed reservation can cancel it, and only before check-in.
-- Cancellation changes the status to cancelled and preserves booking history.
-- New or changed reservation data is saved before the application accepts the change and displays success. If saving fails, the previous accepted state remains unchanged.
-- Deactivating a listing prevents new reservations without deleting existing booking history.
-
-## Design structure
-
-| Component | Responsibility |
-|---|---|
-| `RentalController` | Receives user actions, delegates business work and requests screen updates. |
-| `RentalOperations` | Defines the operations provided by the service. |
-| `RentalService` | Coordinates validation, availability checks, reservations and persistence. |
-| `RentalRenderer` | Displays results and errors on the page. |
-| `StorageHandler` | Defines the contract for loading and saving application data. |
-| `User` | Holds user identity and role. |
-| `Apartment` | Holds listing details, checks capacity and calculates a price. |
-| `Reservation` | Holds booking details and applies status and cancellation rules. |
-| `DateRange` | Represents stay dates and calculates nights and overlap. |
-
-This separation supports **Single Responsibility** and **Dependency Inversion**. GRASP **Controller**, **Creator** and **Information Expert** guide where responsibilities belong.
-
-## Design risks and planned patterns
-
-| Risk | Proposed solution | Trade-off |
+| Mode | Address | Persistence |
 |---|---|---|
-| Choosing storage could spread storage-specific decisions into booking rules. | **Factory Method:** concrete factories create local-storage or in-memory handlers and supply them to the service. | Additional factory and storage classes. |
-| Diagnostic logging could clutter the service's business rules. | **Decorator:** an optional logging wrapper implements `RentalOperations` and forwards calls to the wrapped service. | Forwarding methods must stay aligned with the interface and preserve outcomes. |
-| Conflicting reservations or false confirmation after a failed save. | Recheck availability, prepare an independent candidate state, save it and accept it only after success. | This addresses the single-tab prototype; shared multi-device booking would require an atomic server-side check and save. |
+| Shared SQLite | `/` | Shared between browser sessions connected to this server. Survives restart. |
+| Local browser | `/?mode=local` | Saved to one browser’s local storage. Designed for one active tab. |
+| Memory | `/?mode=memory` | A fresh in-memory store after reload. |
 
-Factory Method and Decorator are planned extensions described in the proposal. The class diagram focuses on the core application and domain model.
+The demo picker switches between two guests (Lira, Ben) and two managers (Arta, Leon). These are fictional identities. Authorization rules apply to the selected profile. Production authentication and payments are outside the classroom version.
 
-## Team and UML responsibilities
+## What to demonstrate
 
-| Member | Assigned responsibility | Diagram filename |
+1. Sign in through the demo picker as Lira. Search Prishtina, two guests and two future nights. Atrium Loft is initially €68 per night, or €136 for the booking. Save it to the shortlist and open its location.
+2. In a private window, choose Ben and open the same listing and dates. Leave that confirmation dialog open.
+3. Confirm as Lira, then try as Ben. The first request saves a reservation. The second sees the fresh shared state and receives an availability error.
+4. Choose Arta. In Reservations, view the agreed total. In Workspace, attempt to block the booked dates for maintenance. The service rejects the overlap.
+5. Lira can cancel before check-in. Arta can now block those dates, then release them. Price edits preserve earlier booking totals. Deactivation preserves history.
+
+Guest search combines city, capacity, dates, amenity and maximum nightly rate, then sorts by title, lowest price or smallest suitable capacity. The manager workspace supports create, edit, deactivate, blocks, ownership checks and confirmed booking value.
+
+## Google Maps
+
+Each active listing includes keyless Google Maps and Directions links. For an interactive in-page map, enable **Maps Embed API** in a billing-enabled Google Cloud project. Use a browser key restricted to Maps Embed API and the specific host used for your demo.
+
+1. Copy `.env.example` to `.env` in the repository root.
+2. Set `GOOGLE_MAPS_EMBED_KEY=your_browser_key`. Allow `http://localhost:3830/*` as a website referrer. If the demo uses 127.0.0.1 or a different port, allow that exact host and port too.
+3. Restart the server and open a stay. The neighbourhood section centres an iframe on the listing coordinates. Browser keys are visible to the browser. The local `.env` is ignored by Git.
+4. On the defense laptop, verify Google displays the map. Without a key, the direct links are available. The in-page map and external links require network access to Google.
+
+[Google setup](https://developers.google.com/maps/documentation/embed/get-api-key) · [Embed view mode](https://developers.google.com/maps/documentation/embed/embedding-map) · [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started)
+
+## Code and design
+
+| Pattern | Where to open it | Why it is there |
 |---|---|---|
-| Dren Hoda | Combined class diagram and architecture | `Dren_Hoda_Class_Diagram.puml` |
-| Ar Bilalli | Project scope and apartment search sequence | `Ar_Bilalli_Sequence_Search.puml` |
-| Jon Ymeri | Reservation sequence and storage risk | `Jon_Ymeri_Sequence_Reserve.puml` |
-| Gent Shala | Cancellation sequence and logging risk | `Gent_Shala_Sequence_Cancel.puml` |
+| Factory Method | `src/core/factory.js` and `server/sqlite.js` | `createService()` calls the overridable `createStorage()` to inject one of three storage types. |
+| Decorator | `src/core/logging.js` | The wrapper records mutation results, forwards exactly once and preserves the original return value or error. |
+| Strategy | `src/core/sorting.js` and `RentalService.search()` | Three comparators rank the same eligible records. |
+| Observer | `ChangeFeed` in `src/ui/integrations.js` and `RentalController` | An announcement and a view refresh independently subscribe to saved changes. |
+| Adapter | `GoogleMapsAdapter` in `src/ui/integrations.js` | One call translates an apartment into provider-specific embed, search and directions URLs. |
 
-These are responsibility assignments. Each member's actual contributions are recorded through their own commits and reviews.
+A `DateRange` uses [check-in, checkout). Only confirmed reservations and maintenance blocks occupy dates. The service calculates and snapshots the rate and total in integer EUR cents. SQLite acquires a write transaction before reading and rechecking the snapshot. A save failure rolls back the change. In local and memory modes each mutation works on a detached snapshot.
 
-## Project documents
+`RENTAL_DB` can point to a fresh classroom database, `PORT` changes the default 3830, and `RENTAL_LOG=0` disables diagnostic logging on the shared server. These values can be set in `.env`. Each database file contains a versioned JSON snapshot to keep the transaction boundary visible in the code.
 
-The Part 1 package uses the following organisation:
+## Report, source and checks
 
-- `docs/`: one combined class diagram and three sequence diagrams, with editable PlantUML (`.puml`) files and matching PNG previews.
-- `submission/SWEN383_P1_TheDesignArchitects.pdf`: the combined Part 1 proposal.
-- `team/`: presentation and individual preparation materials, when included in the repository.
+- [Five-page Part 2 report](SWEN383_P2_TheDesignArchitects.pdf) • [editable report](docs/part2/report.html)
+- [Code and defense guide](docs/part2/defense-guide.html) • open the HTML locally in a browser
+- [Six final UML diagrams, with PlantUML and SVG](docs/part2/uml/)
+- [Domain and pattern tests](tests/core.test.js) • [SQLite, concurrent workers and HTTP tests](tests/shared.test.js)
+- [Part 1 proposal](SWEN383_P1_TheDesignArchitects.pdf) • [original project overview](docs/part1-overview.md)
+- [Photo credits](public/assets/CREDITS.md) • [font licenses](public/fonts/)
 
-Open PNG files to view the diagrams, or use a PlantUML renderer to preview and edit the `.puml` sources. The combined class diagram replaces the earlier separate structure and domain views.
+Run `npm test` for 28 automated checks, including two independent database connections and a forced SQLite write failure. The optional [browser walkthrough](tests/browser_walkthrough.py) exercises guest and manager actions, mobile layout, all three storage modes, direct map links and the configured iframe contract using a test key. To rerun it, install Python Playwright with <code>python -m pip install playwright</code>, install its browser with <code>python -m playwright install chromium</code>, then run <code>python tests/browser_walkthrough.py</code>. It starts its own temporary database.
 
-## Collaboration
+## Repository history
 
-Each member reviews and develops their assigned work using their own GitHub account. Our recommended workflow is to create a branch, commit a meaningful change, open a pull request, receive teammate feedback and merge into `main`.
-
-If a diagram changes, update its PNG preview and the corresponding diagram in the proposal so the documents remain consistent.
+[Team repository](https://github.com/drenhoda1/apartment-rental-management). The `part2` implementation branch descends from the original Part 1 main commit `fd65689`. To see the actual authors and milestones, run `git log --graph --oneline --all`. When merging a pull request, choose **Create a merge commit** to retain the individual implementation commits.

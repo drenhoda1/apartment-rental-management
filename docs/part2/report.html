@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SWEN 383 Part 2 · The Design Architects</title>
+<style>
+@font-face{font-family:DM;src:url('../../public/fonts/dm-sans.ttf');font-weight:100 1000}
+@font-face{font-family:Instrument;src:url('../../public/fonts/instrument-serif.ttf')}
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#dedfd8;color:#202e28;font:15px/1.42 DM,Arial,sans-serif}
+.page{position:relative;width:297mm;height:210mm;margin:12px auto;background:#fffefa;padding:10mm 13mm 15mm;overflow:hidden;break-after:page}.page:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px;font-weight:720}
+header{border-bottom:1px solid #b9cabc;padding-bottom:8px;color:#395742}footer{position:absolute;bottom:8mm;left:13mm;right:13mm;padding-top:7px;border-top:1px solid #cad4c8;color:#506454}
+h1,h2,h3,p,figure{margin:0}h1{font:normal 52px/.99 Instrument,Georgia,serif;letter-spacing:-.025em;color:#183e32;margin:15px 0 9px}h2{font:normal 30px/1.05 Instrument,Georgia,serif;color:#244738;margin:0 0 8px}h3{font:700 15px/1.2 DM,Arial,sans-serif;color:#274736;margin:0 0 5px}
+p+p{margin-top:7px}.lead{font-size:16.5px;line-height:1.43;max-width:980px}.sub{color:#526057}.meta{font-size:13px;color:#465e4b;margin:8px 0 14px}a{color:#295540;text-underline-offset:2px}code{font: .91em "DejaVu Sans Mono",monospace;color:#254534;overflow-wrap:anywhere}
+.row{display:grid;gap:24px}.equal{grid-template-columns:1fr 1fr}.wide-left{grid-template-columns:1.26fr 1fr}.wide-right{grid-template-columns:1fr 1.25fr}.divide{border-top:1px solid #c7d2c6;margin-top:15px;padding-top:13px}
+figure{border:1px solid #cfd9cd;border-radius:5px;background:white;padding:8px 10px}figure img{display:block;width:100%;object-fit:contain}figcaption{font:650 11px/1.35 DM,Arial,sans-serif;color:#415746;margin-top:6px}.fig-short img{height:171px}.fig-domain img,.fig-runtime img{height:330px}.fig-factory img{height:222px}.fig-book img{height:283px}.fig-cancel img{height:258px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13.2px;line-height:1.38}th,td{padding:7px 8px 7px 0;vertical-align:top;border-bottom:1px solid #d4dbd0}th{color:#355840;font-size:11px;text-transform:uppercase;letter-spacing:.055em}td:first-child{font-weight:680}.label{color:#46704c;font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:750;margin:0 0 5px}
+.callout{background:#eaf1e5;border-left:3px solid #4a704f;padding:12px 15px;margin-top:12px}
+.small{font-size:13px}.tight{font-size:13.5px}.item{border-top:1px solid #cfd9ca;padding:8px 0}.item p{font-size:14px;line-height:1.36}.band{display:grid;grid-template-columns:1fr 1fr;gap:26px;background:#eef3e9;padding:14px 16px;margin-top:14px}.sp{margin-top:13px}.repo{margin:11px 0 0;font-size:13.4px}.nobr{white-space:nowrap}
+@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{margin:0}}
+ .page:nth-of-type(4) .wide-left,.page:nth-of-type(5) .wide-left{grid-template-columns:1.48fr 1fr}.fig-short img{height:196px}.fig-factory img{height:250px}.fig-book img{height:322px}.fig-cancel img{height:300px}.page:nth-of-type(3) .item p{font-size:15px;line-height:1.4}</style></head><body>
+<section class="page">
+<header><span>SWEN 383 · Software Design Principles and Patterns</span><span>The Design Architects · Part 2</span></header>
+<h1>Apartment Rental Management System</h1>
+<p class="lead">Banesë lets guests book entire apartments in Kosovo and gives managers control over inventory, prices and maintenance. Its central rule is simple. Two guests cannot hold confirmed stays in the same apartment on the same night.</p>
+<p class="meta">Ar Bilalli &nbsp;/&nbsp; Dren Hoda &nbsp;/&nbsp; Jon Ymeri &nbsp;/&nbsp; Gent Shala</p>
+<div class="row wide-left divide">
+<div><h2>What grew after Part 1</h2>
+<table><thead><tr><th>Part 1 design</th><th>Part 2 implementation</th></tr></thead><tbody>
+<tr><td>One active browser tab</td><td>A Node server and shared SQLite database recheck the latest availability inside a write transaction. Local and memory modes still run the same rules.</td></tr>
+<tr><td>City, dates and capacity</td><td>Guests also filter by amenity and nightly budget, rank results, save a personal shortlist, inspect neighbourhoods and get Google Maps directions.</td></tr>
+<tr><td>Create, edit and deactivate</td><td>Managers see their own bookings and confirmed booking value. Dated maintenance blocks protect unavailable nights. Releasing a block reopens those nights.</td></tr></tbody></table>
+<p class="repo"><b>Team repository and commit history</b><br><a href="https://github.com/drenhoda1/apartment-rental-management">https://github.com/drenhoda1/apartment-rental-management</a><br>Implementation branch <code>part2</code> builds on the original Part 1 commits.</p></div>
+<div><h2>From search to a quote</h2><p class="tight">Search reads a snapshot, filters active apartments and applies the selected sort. Each match carries a nightly rate and a stay total. The guest reviews that quote before confirming.</p>
+<figure class="fig-short sp"><img src="uml/04-search.svg" alt="Search sequence with the controller, service, storage and renderer"><figcaption>Fig. 1 · Refined search sequence. The view shows the search path. The controller also loads the active profile and trips.</figcaption></figure>
+</div></div>
+<div class="callout small"><b>Worked example.</b> Atrium Loft costs €68 per night. A guest arriving on 10 December and leaving on 13 December books three nights for €204. Another stay can begin on the 13th. The two guests never claim the same night.</div>
+<footer><span>Banesë · Implementation report</span><span>01 / 05</span></footer></section>
+
+<section class="page"><header><span>Architecture and domain</span><span>The Design Architects · SWEN 383</span></header>
+<h1>Final class model</h1>
+<p class="lead">The browser coordinates actions, the service enforces booking rules, and storage controls when a change becomes durable. The two views show the participating classes and the records they act on.</p>
+<div class="row equal sp">
+<figure class="fig-domain"><img src="uml/01-domain.svg" alt="Domain classes, records, ID relationships and multiplicities"><figcaption>Fig. 2 · Each saved stay links one guest and one apartment. One apartment can have many bookings or blocks. Solid associations use stored IDs.</figcaption></figure>
+<figure class="fig-runtime"><img src="uml/02-runtime.svg" alt="Core runtime dependencies, shared service contract, map adapter and observer subject"><figcaption>Fig. 3 · A solid arrow points to a collaborator. A dashed hollow triangle means the class provides the operation contract through matching JavaScript methods.</figcaption></figure>
+</div><div class="band small"><div><h3>Refinement of the Part 1 domain</h3><p>User identity became a plain record. An apartment owns capacity and quoting behavior. A reservation owns blocking and cancellation behavior. Snapshots store date strings. Methods construct immutable <code>DateRange</code> values when they calculate nights or overlap.</p></div>
+<div><h3>Refinement of the Part 1 service</h3><p>The original six actions remain. Four additions cover a profile workspace, saving a favourite, and adding or releasing a block. <code>RentalOperations</code> names a structural contract. A contract test checks all ten methods on the service, its wrapper and the HTTP gateway.</p></div></div>
+<footer><span>Editable class views · docs/part2/uml</span><span>02 / 05</span></footer></section>
+
+<section class="page"><header><span>Design patterns and trade-offs</span><span>The Design Architects · SWEN 383</span></header>
+<h1>Five patterns with a job to do</h1><div class="row wide-left sp">
+<div>
+<div class="item"><h3>Factory Method · storage selection</h3><p>Part 1 predicted different storage needs. <code>RentalFactory.createService()</code> calls the overridable <code>createStorage()</code>. Three creators return three handlers. Booking code stays common. The cost is one small creator per storage type.</p></div>
+<div class="item"><h3>Decorator · optional diagnostics</h3><p><code>LoggingRentalServiceDecorator</code> forwards each call once and records mutation outcome and record ID. A failing log sink cannot reverse a saved booking. The wrapper must track the full operation contract as it grows.</p></div>
+<div class="item"><h3>Strategy · ranked search results</h3><p>Guests choose price, smallest fit or apartment name. <code>sortStrategies</code> supplies an interchangeable comparator after filtering. Search gains a new order by adding one comparator and a choice in the form. Each strategy needs a consistent tie rule.</p></div>
+<div class="item"><h3>Observer · updates after a change</h3><p><code>ChangeFeed</code> tells two subscribers about a successful mutation. One announces the outcome and the other refreshes the view. Rejected bookings publish nothing. A failed refresh needs its own message because the data has already been saved.</p></div>
+<div class="item"><h3>Adapter · Google Maps integration</h3><p><code>GoogleMapsAdapter.describe()</code> turns a listing’s coordinates into an embed URL, a map link and directions. The renderer uses those outputs without knowing Google’s parameters. A live embed depends on connectivity and a configured browser key.</p></div>
+</div><div>
+<figure class="fig-factory"><img src="uml/03-factories.svg" alt="Three rental factories each create a specific storage handler"><figcaption>Fig. 4 · Final construction model. A solid hollow triangle marks inheritance. The dashed “creates” arrow identifies the product each concrete factory returns.</figcaption></figure>
+<div class="callout small"><h3>Why the original two still matter</h3><p>Switching from a single tab to shared SQLite changed how writes are coordinated. It did not require another version of the booking rules. The same logging wrapper works on the shared server and with local handlers.</p></div>
+<p class="small sp"><b>Course connection.</b> The Week 11 lab notified a counter after changes. The Week 12 lab swapped list sorting. Here those ideas govern visible user feedback and the order of actual apartment results.</p></div></div>
+<footer><span>Course basis · Part 1 proposal and SWEN 383 Weeks 9–12</span><span>03 / 05</span></footer></section>
+
+<section class="page"><header><span>Reservation behavior</span><span>The Design Architects · SWEN 383</span></header>
+<h1>How the last available stay is booked</h1><p class="lead">Search describes the inventory at the instant it ran. On confirmation, the service checks the dates, guest count, current rate, existing stays and maintenance again.</p>
+<div class="row wide-left sp"><figure class="fig-book"><img src="uml/05-reserve.svg" alt="Reserve sequence with write transaction, revalidation, commit and rollback"><figcaption>Fig. 5 · Refined reservation sequence in shared mode. The service supplies the <code>change</code> callback. The storage handler invokes it after acquiring the SQLite write transaction.</figcaption></figure>
+<div><h2>Two guests, one apartment</h2>
+<div class="item"><h3>1. Both guests see €204</h3><p>Lira and Ben each see Atrium Loft for 10–13 December. Their browser tabs can both display the same quote.</p></div>
+<div class="item"><h3>2. Lira confirms first</h3><p><code>BEGIN IMMEDIATE</code> reserves write access before reading the snapshot. The service adds a confirmed record to the candidate, including 6,800 cents per night and 20,400 cents total.</p></div>
+<div class="item"><h3>3. Ben gets an availability error</h3><p>After Lira commits, Ben’s transaction reads the updated snapshot. His dates overlap, so the handler rolls back and the API returns <code>409 UNAVAILABLE</code>. The database contains one booking.</p></div></div></div>
+<div class="band small"><div><h3>Price changes require review</h3><p>The booking request includes the nightly rate the guest saw. If the manager changes it before confirmation, the service returns <code>PRICE_CHANGED</code>. If the change happens after confirmation, the agreed total stays on the reservation.</p></div>
+<div><h3>Storage failure preserves the accepted data</h3><p>Local and memory handlers mutate a detached snapshot. SQLite also wraps the complete read, check and save in a transaction. An automated test forces the database write to fail during cancellation, checks the booking is still confirmed, then retries successfully.</p></div></div>
+<footer><span>Implementation · src/core/service.js and server/sqlite.js</span><span>04 / 05</span></footer></section>
+
+<section class="page"><header><span>Cancellation and verification</span><span>The Design Architects · SWEN 383</span></header>
+<h1>Releasing dates while keeping history</h1>
+<div class="row wide-left sp"><div><figure class="fig-cancel"><img src="uml/06-cancel.svg" alt="Cancellation sequence with owner check and successful or rejected transition"><figcaption>Fig. 6 · Refined cancellation sequence. An ownership failure exits before <code>Reservation.cancel()</code>. Storage failures follow the rollback path described on page 4.</figcaption></figure>
+<p class="small sp">Only the booking’s guest may cancel, strictly before check-in. The saved status becomes <code>CANCELLED</code>. Searches ignore that record when testing availability. The guest and the apartment’s manager can still see the booking and its agreed price.</p></div>
+<div><h2>What we verified</h2>
+<table><thead><tr><th>Check</th><th>Observed outcome</th></tr></thead><tbody>
+<tr><td>Two SQLite connections, same dates</td><td>Exactly one confirmation and one rejection.</td></tr>
+<tr><td>Booking versus maintenance</td><td>Both creation orders reject a conflict. Releasing a block restores availability.</td></tr>
+<tr><td>Ownership and cancellation date</td><td>Another guest cannot cancel. Check-in day and repeated cancellation are rejected.</td></tr>
+<tr><td>Reload and price edit</td><td>Persisted stays retain their status, nightly rate and total. Memory starts fresh.</td></tr>
+<tr><td>Browser walkthrough</td><td>Desktop and phone layouts, role switching, shortlist, create/edit/deactivate, booking and cancellation exercised.</td></tr></tbody></table>
+<p class="small sp"><b>Reproduce.</b> On Node.js 24, run <code>npm test</code> for the 28 automated checks. Run <code>npm start</code> for the interactive app.</p></div></div>
+<div class="callout small"><b>Scope and limitations.</b> Seeded profiles let the class switch roles. Identity is simulated. The shared database stores one JSON snapshot and serializes writes, which suits the six-listing demo. Google map links work without a key. Embed URL generation and iframe wiring were tested with a test key. Live Google tiles require a restricted key and an internet connection. <a href="https://developers.google.com/maps/documentation/embed/embedding-map">Google Maps Embed API</a> · <a href="https://www.sqlite.org/lang_transaction.html">SQLite transactions</a>.</div>
+<footer><span>Verification · tests/core.test.js and tests/shared.test.js</span><span>05 / 05</span></footer></section>
+</body></html>

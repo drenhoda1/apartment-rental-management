@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+hide empty members
+left to right direction
+class RentalRenderer
+class RentalController
+class GoogleMapsAdapter {
+  +describe(apartment)
+}
+class ChangeFeed {
+  +subscribe(listener)
+  +publish(event)
+}
+interface RentalOperations <<structural>>
+class HttpRentalGateway
+class LoggingRentalServiceDecorator
+class RentalService
+abstract class StorageHandler {
+  +read()
+  +update(change)
+}
+RentalController --> RentalRenderer
+RentalController --> GoogleMapsAdapter
+RentalController --> ChangeFeed
+RentalController --> RentalOperations : uses
+HttpRentalGateway ..|> RentalOperations
+LoggingRentalServiceDecorator ..|> RentalOperations
+RentalService ..|> RentalOperations
+LoggingRentalServiceDecorator --> RentalOperations : wraps one
+RentalService --> StorageHandler : injected
+@enduml

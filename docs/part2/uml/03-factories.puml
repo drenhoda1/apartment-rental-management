@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+hide empty members
+abstract class RentalFactory {
+  +createService(options)
+  +createStorage()
+}
+class LocalRentalFactory
+class MemoryRentalFactory
+class SqliteRentalFactory
+abstract class StorageHandler
+class LocalStorageHandler
+class InMemoryStorageHandler
+class SqliteStorageHandler
+LocalRentalFactory -up-|> RentalFactory
+MemoryRentalFactory -up-|> RentalFactory
+SqliteRentalFactory -up-|> RentalFactory
+LocalRentalFactory ..> LocalStorageHandler : creates
+MemoryRentalFactory ..> InMemoryStorageHandler : creates
+SqliteRentalFactory ..> SqliteStorageHandler : creates
+LocalStorageHandler -down-|> StorageHandler
+InMemoryStorageHandler -down-|> StorageHandler
+SqliteStorageHandler -down-|> StorageHandler
+@enduml

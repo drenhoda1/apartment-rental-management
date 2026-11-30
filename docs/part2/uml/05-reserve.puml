@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+participant "RentalController" as C
+participant "RentalService" as S
+participant "SqliteStorageHandler" as H
+database "SQLite" as DB
+C -> S ++ : reserve(request)
+S -> H ++ : update(change)
+H -> DB : BEGIN IMMEDIATE; load snapshot
+H -> S : change(candidate)
+S -> S : guest, dates, capacity, availability,\nexpected rate; quote in cents
+alt valid and save succeeds
+  S --> H : new reservation in candidate
+  H -> DB : save(candidate); COMMIT
+  H --> S : committed reservation
+  S --> C : booking confirmed
+else rule or write failure
+  H -> DB : ROLLBACK
+  H --> S : error
+  S --> C : conflict or storage error
+end
+deactivate H
+deactivate S
+@enduml

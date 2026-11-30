@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+participant "RentalController" as C
+participant "RentalService" as S
+participant "StorageHandler" as H
+participant "RentalRenderer" as R
+C -> S ++ : search(criteria)
+S -> H ++ : read()
+H --> S -- : detached snapshot
+S -> S : validate dates and guest count
+S -> S : filter active, capacity, price, amenity,\nbookings and maintenance; sort via strategy
+S --> C -- : matches with stay totals
+C -> R ++ : render(model)
+R --> C -- : results or empty view
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+hide empty members
+skinparam nodesep 10
+skinparam ranksep 12
+class UserRecord <<record>> {
+  id, name, role
+}
+class Apartment {
+  id, managerId, capacity
+  nightlyRateCents, active
+  +canAccommodate(count)
+  +quote(stay)
+}
+class Reservation {
+  id, guestId, apartmentId
+  checkIn, checkOut, status
+  nightlyRateCents, totalCents
+  +blocks(stay)
+  +canCancel(today)
+  +cancel(today)
+}
+class DateRange <<value>> {
+  checkIn, checkOut
+  +nights()
+  +overlaps(other)
+}
+class MaintenanceBlock <<record>> {
+  id, apartmentId
+  checkIn, checkOut, reason
+}
+class SavedStay <<record>> {
+  guestId, apartmentId
+}
+UserRecord "1" -right- "0..*" Apartment : manages
+UserRecord "1" -down- "0..*" Reservation : books
+Apartment "1" -down- "0..*" MaintenanceBlock : has
+Reservation "0..*" -right- "1" Apartment : reserves
+Reservation ..> DateRange : tests overlap
+Apartment ..> DateRange : quotes
+UserRecord "1" -- "0..*" SavedStay : saves
+SavedStay "0..*" -- "1" Apartment : identifies
+@enduml

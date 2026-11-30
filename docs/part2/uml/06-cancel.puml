@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundcorner 5
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F5EE
+skinparam classBorderColor #355849
+skinparam ArrowColor #355849
+skinparam sequence {
+  ParticipantBackgroundColor #EDF3EA
+  ParticipantBorderColor #355849
+  LifeLineBorderColor #789080
+  ArrowColor #264536
+  GroupBorderColor #798E7C
+  GroupBackgroundColor #F3F6F0
+  GroupHeaderFontColor #254835
+}
+hide footbox
+participant "RentalController" as C
+participant "RentalService" as S
+participant "SqliteStorageHandler" as H
+participant "Reservation" as R
+C -> S ++ : cancel(request)
+S -> H ++ : update(change)
+H -> S : change(detached candidate)
+S -> S : check demo guest and reservation owner
+S -> R ++ : cancel(today)
+alt confirmed and before check-in
+  R --> S : CANCELLED
+  S --> H : updated record
+  H -> H : save(candidate); COMMIT
+  H --> S : committed record
+  S --> C : success
+else status or date rejected
+  R --> S : INVALID_STATE
+  S --> H : propagate rule error
+  H -> H : ROLLBACK
+  H --> S : error
+  S --> C : error
+end
+deactivate R
+deactivate H
+deactivate S
+@enduml

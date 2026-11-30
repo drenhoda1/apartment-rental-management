@@ -1,0 +1,9 @@
+{
+  "name": "banese-apartment-rentals",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Design Architects' SWEN 383 apartment rental project",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node server/main.js", "test": "node --test tests/*.test.js" }
+}

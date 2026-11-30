@@ -1,11 +1,12 @@
-import { AMENITIES, DateRange } from '../core/domain.js';
+import { AMENITIES, DateRange, addDays } from '../core/domain.js';
 
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 const e = escapeHtml;
 const currency = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:2 });
-export const money = cents => currency.format(cents / 100);
+const fractionalCurrency = new Intl.NumberFormat('en-IE', { style:'currency', currency:'EUR' });
+export const money = cents => (cents % 100 === 0 ? currency : fractionalCurrency).format(cents / 100);
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
 export const dayText = value => dateFormat.format(new Date(value + 'T00:00:00Z'));
 const selected = (a,b) => a === b ? ' selected' : '';
@@ -37,7 +38,7 @@ function searchForm(model) {
   const budget = c.maxRateCents === null ? '' : c.maxRateCents / 100;
   return `<form id="search-form" class="searchbox"><div class="search-primary">
     <label>Destination<select name="city"><option value="">All cities</option>${options([...new Set([...w.cities,...(c.city?[c.city]:[])])],c.city)}</select></label>
-    ${dateInput('checkIn','Check-in',c.checkIn,w.today)}${dateInput('checkOut','Checkout',c.checkOut,c.checkIn)}
+    ${dateInput('checkIn','Check-in',c.checkIn,w.today)}${dateInput('checkOut','Checkout',c.checkOut,addDays(c.checkIn,1))}
     <label>Guests<input type="number" name="guestCount" min="1" max="20" value="${c.guestCount}" required></label>
     <button class="primary" type="submit">Search stays <span>↗</span></button></div>
     <div class="search-secondary"><label>Amenity<select name="amenity"><option value="">Any amenity</option>${options(AMENITIES,c.amenity)}</select></label>
@@ -147,7 +148,7 @@ export class RentalRenderer {
   blockForm(a,model) {
     this.dialog('Block dates for '+a.title, `<form id="block-form" data-id="${e(a.id)}" class="edit-form">
     ${dateInput('checkIn','First blocked night',model.criteria.checkIn,model.workspace.today)}
-    ${dateInput('checkOut','Available again on',model.criteria.checkOut,model.criteria.checkIn)}
+    ${dateInput('checkOut','Available again on',model.criteria.checkOut,addDays(model.criteria.checkIn,1))}
     <label class="span">Reason<input name="reason" maxlength="100" required placeholder="e.g. Kitchen repairs"></label>
     <button class="primary span">Save maintenance block</button></form>`);
   }
